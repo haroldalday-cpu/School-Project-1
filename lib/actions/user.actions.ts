@@ -5,7 +5,6 @@ import { appwriteConfig } from "@/lib/appwrite/config";
 import { Query, ID } from "node-appwrite";
 import { parseStringify } from "@/lib/utils";
 import { cookies } from "next/headers";
-import { avatarPlaceholderUrl } from "@/constants";
 import { redirect } from "next/navigation";
 
 const getUserByEmail = async (email: string) => {
@@ -24,9 +23,6 @@ const handleError = (error: unknown, message: string) => {
   console.log(error, message);
   throw error;
 };
-
-// Commented out: No longer needed for password auth
-// export const sendEmailOTP = async ({ email }: { email: string }) => { ... };
 
 export const createAccount = async ({
   fullName,
@@ -54,7 +50,6 @@ export const createAccount = async ({
       {
         fullName,
         email,
-        avatar: avatarPlaceholderUrl,
         accountId,
       },
     );
@@ -64,9 +59,6 @@ export const createAccount = async ({
     throw new Error("User already exists");
   }
 };
-
-// Commented out: No longer needed for password auth (replaced by signInUser)
-// export const verifySecret = async ({ accountId, password }: { accountId: string; password: string; }) => { ... };
 
 export const getCurrentUser = async () => {
   try {
@@ -119,12 +111,15 @@ export const signInUser = async ({
       path: "/",
       httpOnly: true,
       sameSite: "strict",
-      secure: true,
+      secure: process.env.NODE_ENV === "production", // only secure in production
     });
 
     // Get user data
     const user = await getUserByEmail(email);
     if (!user) throw new Error("User not found");
+
+    // Redirect to dashboard
+    redirect("/");
 
     return parseStringify({ accountId: user.accountId });
   } catch (error) {
