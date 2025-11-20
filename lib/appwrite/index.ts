@@ -38,11 +38,5 @@ export const createAdminClient = async () => {
     get databases() {
       return new Databases(client);
     },
-    get storage() {
-      return new Storage(client);
-    },
-    get avatars() {
-      return new Avatars(client);
-    },
   };
 };
