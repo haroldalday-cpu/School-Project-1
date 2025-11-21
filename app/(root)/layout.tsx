@@ -1,6 +1,7 @@
-// app/dashboard/layout.tsx
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/actions/user.actions";
+import Sidebar from "@/components/Sidebar";
+import Header from "@/components/Header";
 
 const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
   const user = await getCurrentUser();
@@ -11,12 +12,13 @@ const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
   }
 
   return (
-    <div className="dashboard-container">
-      <header>
-        <h1>Welcome, {user.name || user.email}</h1>
-      </header>
-      <main>{children}</main>
-    </div>
+    <main className="flex h-screen">
+      <Sidebar />
+      <section className="flex h-full flex-1 flex-col">
+        <Header />
+        <div className="main-content">{children}</div>
+      </section>
+    </main>
   );
 };
 
